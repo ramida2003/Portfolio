@@ -4823,40 +4823,6 @@
     40% { transform: scale(1); opacity: 1; }
   }
 
-  /* Quick Prompt Chips */
-  .ai-chips {
-    padding: 8px 14px;
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    background: #ffffff;
-    border-top: 1px solid #f1f5f9;
-    scrollbar-width: none;
-  }
-  .ai-chips::-webkit-scrollbar { display: none; }
-
-  .ai-chip {
-    background: var(--ai-surface);
-    border: 1px solid #e2e8f0;
-    color: #475569;
-    font-size: 11px;
-    font-weight: 500;
-    padding: 5px 11px;
-    border-radius: 999px;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-  }
-
-  .ai-chip:hover {
-    border-color: #94a3b8;
-    color: #0f172a;
-    background: #f1f5f9;
-    transform: translateY(-1px);
-  }
-
-  .ai-chip:active { transform: scale(0.95); }
-
   /* Input Area */
   .ai-input-area {
     padding: 10px 12px;
@@ -4948,12 +4914,6 @@
     </div>
   </div>
 
-  <div class="ai-chips">
-    <button class="ai-chip" onclick="askChip('Tell me about your SAP & procurement experience')">sap & procurement</button>
-    <button class="ai-chip" onclick="askChip('What is your FreeCAD warehouse project?')">3d warehouse model</button>
-    <button class="ai-chip" onclick="askChip('Summarize your analytical & data skills')">data & analytics skills</button>
-  </div>
-
   <form class="ai-input-area" onsubmit="handleAISubmit(event)">
     <input id="ai-input" type="text" placeholder="ask an interview question..." autocomplete="off" />
     <button id="ai-send-btn" type="submit" aria-label="Send message">
@@ -4988,12 +4948,6 @@
       btn.classList.add("hidden");
       setTimeout(() => document.getElementById("ai-input").focus(), 150);
     }
-  }
-
-  function askChip(question) {
-    if (isWaitingForAI) return;
-    document.getElementById("ai-input").value = question;
-    sendAIMessage(question);
   }
 
   function handleAISubmit(e) {
