@@ -1007,5 +1007,375 @@
       switchChapter('cover');
     });
   </script>
+
+  <!-- ================= PORTFOLIO AI INTERVIEW AGENT (LIGHT MODE) ================= -->
+<style>
+  :root {
+    --ai-bg: #ffffff;
+    --ai-surface: #f8fafc;
+    --ai-border: #e2e8f0;
+    --ai-accent: #0f172a;
+    --ai-text: #1e293b;
+    --ai-muted: #64748b;
+  }
+
+  #ai-bubble-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ai-bg);
+    color: var(--ai-accent);
+    border: 1px solid var(--ai-border);
+    border-radius: 999px;
+    padding: 12px 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    z-index: 9998;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #ai-bubble-btn:hover {
+    transform: translateY(-2px);
+    border-color: #cbd5e1;
+    box-shadow: 0 14px 30px -5px rgba(0, 0, 0, 0.15);
+  }
+
+  .ai-pulse-dot {
+    width: 8px;
+    height: 8px;
+    background: #16a34a;
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(22, 163, 74, 0.5);
+    animation: aiPulse 2s infinite;
+  }
+
+  @keyframes aiPulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.2); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  #ai-chat-window {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 370px;
+    max-width: calc(100vw - 32px);
+    height: 520px;
+    max-height: calc(100vh - 48px);
+    background: var(--ai-bg);
+    border: 1px solid var(--ai-border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ai-text);
+    box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.15), 0 0 1px 1px rgba(0, 0, 0, 0.04);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(16px) scale(0.96);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    overflow: hidden;
+  }
+
+  #ai-chat-window.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .ai-header {
+    padding: 14px 16px;
+    background: var(--ai-surface);
+    border-bottom: 1px solid var(--ai-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ai-header-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ai-header-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ai-accent);
+    letter-spacing: 0.2px;
+  }
+
+  .ai-header-sub {
+    font-size: 11px;
+    color: var(--ai-muted);
+  }
+
+  #ai-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--ai-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  #ai-close-btn:hover {
+    color: var(--ai-accent);
+    background: #e2e8f0;
+  }
+
+  #ai-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    background: #ffffff;
+  }
+
+  .ai-msg {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    word-wrap: break-word;
+  }
+
+  .ai-msg.bot {
+    background: var(--ai-surface);
+    border: 1px solid var(--ai-border);
+    color: var(--ai-text);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+
+  .ai-msg.user {
+    background: #0f172a;
+    color: #ffffff;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+
+  .ai-chips {
+    padding: 8px 16px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    background: #ffffff;
+    border-top: 1px solid #f1f5f9;
+    scrollbar-width: none;
+  }
+  .ai-chips::-webkit-scrollbar { display: none; }
+
+  .ai-chip {
+    background: var(--ai-surface);
+    border: 1px solid var(--ai-border);
+    color: #475569;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .ai-chip:hover {
+    border-color: #94a3b8;
+    color: #0f172a;
+    background: #f1f5f9;
+  }
+
+  .ai-input-area {
+    padding: 12px;
+    background: var(--ai-surface);
+    border-top: 1px solid var(--ai-border);
+    display: flex;
+    gap: 8px;
+  }
+
+  #ai-input {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+  }
+
+  #ai-input:focus {
+    border-color: #0f172a;
+  }
+
+  #ai-send-btn {
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  #ai-send-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+</style>
+
+<button id="ai-bubble-btn" onclick="toggleAIChat()">
+  <span class="ai-pulse-dot"></span>
+  <span>interview my ai</span>
+</button>
+
+<div id="ai-chat-window">
+  <div class="ai-header">
+    <div class="ai-header-info">
+      <span class="ai-pulse-dot"></span>
+      <div>
+        <div class="ai-header-title">penuka's ai agent</div>
+        <div class="ai-header-sub">ask about projects, sap, or experience</div>
+      </div>
+    </div>
+    <button id="ai-close-btn" onclick="toggleAIChat()">✕</button>
+  </div>
+
+  <div id="ai-messages">
+    <div class="ai-msg bot">
+      hi! i'm penuka's digital twin. ask me anything about his supply chain engineering background, lion brewery internship, or python/excel analytics projects.
+    </div>
+  </div>
+
+  <div class="ai-chips">
+    <button class="ai-chip" onclick="askChip('Tell me about your SAP & procurement experience')">sap & procurement</button>
+    <button class="ai-chip" onclick="askChip('What is your FreeCAD warehouse project?')">3d warehouse model</button>
+    <button class="ai-chip" onclick="askChip('Summarize your analytical & data skills')">data & analytics skills</button>
+  </div>
+
+  <form class="ai-input-area" onsubmit="handleAISubmit(event)">
+    <input id="ai-input" type="text" placeholder="ask an interview question..." autocomplete="off" />
+    <button id="ai-send-btn" type="submit">ask</button>
+  </form>
+</div>
+
+<script>
+  // PASTE YOUR CLOUDFLARE WORKER URL BELOW
+  const AI_WORKER_URL = "https://portfolio-agent.your-subdomain.workers.dev";
+  
+  let aiConversation = [];
+  let isWaitingForAI = false;
+
+  function toggleAIChat() {
+    const win = document.getElementById("ai-chat-window");
+    const btn = document.getElementById("ai-bubble-btn");
+    const isOpen = win.classList.contains("open");
+
+    if (isOpen) {
+      win.classList.remove("open");
+      btn.style.display = "flex";
+    } else {
+      win.classList.add("open");
+      btn.style.display = "none";
+      document.getElementById("ai-input").focus();
+    }
+  }
+
+  function askChip(question) {
+    document.getElementById("ai-input").value = question;
+    sendAIMessage(question);
+  }
+
+  function handleAISubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById("ai-input");
+    const text = input.value.trim();
+    if (!text || isWaitingForAI) return;
+    sendAIMessage(text);
+  }
+
+  async function sendAIMessage(text) {
+    const input = document.getElementById("ai-input");
+    const sendBtn = document.getElementById("ai-send-btn");
+    const msgContainer = document.getElementById("ai-messages");
+
+    appendBubble(text, "user");
+    input.value = "";
+    isWaitingForAI = true;
+    sendBtn.disabled = true;
+
+    const typingId = "typing-" + Date.now();
+    const typingDiv = document.createElement("div");
+    typingDiv.id = typingId;
+    typingDiv.className = "ai-msg bot";
+    typingDiv.style.color = "#64748b";
+    typingDiv.textContent = "thinking...";
+    msgContainer.appendChild(typingDiv);
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+
+    aiConversation.push({ role: "user", parts: [{ text }] });
+
+    try {
+      const response = await fetch(AI_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: aiConversation })
+      });
+
+      const data = await response.json();
+      document.getElementById(typingId)?.remove();
+
+      let replyText = data.reply || "sorry, i couldn't connect right now.";
+
+      const actionMatch = replyText.match(/ACTION:(\{.*?\})/);
+      if (actionMatch) {
+        try {
+          const actionObj = JSON.parse(actionMatch[1]);
+          if (actionObj.type === "scroll" && actionObj.target) {
+            const section = document.querySelector(actionObj.target);
+            if (section) section.scrollIntoView({ behavior: "smooth" });
+          }
+        } catch (err) {}
+        replyText = replyText.replace(/ACTION:\{.*?\}/, "").trim();
+      }
+
+      aiConversation.push({ role: "model", parts: [{ text: replyText }] });
+      appendBubble(replyText, "bot");
+
+    } catch (error) {
+      document.getElementById(typingId)?.remove();
+      appendBubble("connection error. please check the worker url.", "bot");
+    } finally {
+      isWaitingForAI = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  function appendBubble(text, sender) {
+    const msgContainer = document.getElementById("ai-messages");
+    const div = document.createElement("div");
+    div.className = `ai-msg ${sender}`;
+    div.textContent = text;
+    msgContainer.appendChild(div);
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+  }
+</script>
+<!-- ================= END PORTFOLIO AI AGENT ================= -->
+
+  
 </body>
 </html>
