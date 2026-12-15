@@ -4522,42 +4522,127 @@
       });
     })();
   </script>
-  <!-- ================= PORTFOLIO AI INTERVIEW AGENT (LIGHT MODE) ================= -->
+  
+  
+  <!-- ================= PORTFOLIO AI INTERVIEW AGENT (ROBOT PILL + BACKDROP BLUR) ================= -->
 <style>
   :root {
     --ai-bg: #ffffff;
     --ai-surface: #f8fafc;
-    --ai-border: #e2e8f0;
+    --ai-border: #cbd5e1;
     --ai-accent: #0f172a;
     --ai-text: #1e293b;
     --ai-muted: #64748b;
   }
 
+  /* Subtle Full-Screen Backdrop Blur when Chat is Open */
+  #ai-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.14);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 9997;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  #ai-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Prominent Floating Pill with Hanging Robot */
   #ai-bubble-btn {
     position: fixed;
     bottom: 24px;
     right: 24px;
-    background: var(--ai-bg);
+    background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
     color: var(--ai-accent);
-    border: 1px solid var(--ai-border);
+    border: 1.5px solid #94a3b8;
     border-radius: 999px;
-    padding: 12px 20px;
+    padding: 12px 20px 12px 46px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 10px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    gap: 9px;
+    box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
     z-index: 9998;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    overflow: visible;
+    animation: aiAttentionJump 4.5s infinite ease-in-out;
+    transition: box-shadow 0.25s ease, border-color 0.2s ease, opacity 0.2s ease;
   }
 
   #ai-bubble-btn:hover {
-    transform: translateY(-2px);
-    border-color: #cbd5e1;
-    box-shadow: 0 14px 30px -5px rgba(0, 0, 0, 0.15);
+    animation-play-state: paused;
+    transform: translateY(-3px) scale(1.04);
+    border-color: #0f172a;
+    box-shadow: 0 16px 34px -4px rgba(15, 23, 42, 0.24);
+  }
+
+  #ai-bubble-btn:active {
+    transform: scale(0.95);
+  }
+
+  #ai-bubble-btn.hidden {
+    opacity: 0;
+    pointer-events: none;
+    animation: none;
+    transform: scale(0.85);
+  }
+
+  /* Periodic Attention Jump & Rotation Wiggle */
+  @keyframes aiAttentionJump {
+    0%, 72%, 100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    76% {
+      transform: translateY(-9px) rotate(-3deg);
+    }
+    80% {
+      transform: translateY(0) rotate(2.5deg);
+    }
+    84% {
+      transform: translateY(-5px) rotate(-1.5deg);
+    }
+    88% {
+      transform: translateY(0) rotate(0deg);
+    }
+  }
+
+  /* Hanging Robot Illustration */
+  .ai-hanging-robot {
+    position: absolute;
+    left: 6px;
+    top: -15px;
+    width: 36px;
+    height: 40px;
+    pointer-events: none;
+    transform-origin: bottom center;
+    animation: robotBob 4.5s infinite ease-in-out;
+  }
+
+  @keyframes robotBob {
+    0%, 72%, 100% { transform: rotate(0deg); }
+    76% { transform: rotate(-6deg) translateY(-2px); }
+    80% { transform: rotate(5deg); }
+    84% { transform: rotate(-3deg); }
+    88% { transform: rotate(0deg); }
+  }
+
+  .robot-eye {
+    transform-origin: center;
+    animation: robotBlink 4s infinite;
+  }
+
+  @keyframes robotBlink {
+    0%, 94%, 98%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
   }
 
   .ai-pulse-dot {
@@ -4565,37 +4650,47 @@
     height: 8px;
     background: #16a34a;
     border-radius: 50%;
-    box-shadow: 0 0 8px rgba(22, 163, 74, 0.5);
-    animation: aiPulse 2s infinite;
+    position: relative;
+    flex-shrink: 0;
   }
 
-  @keyframes aiPulse {
-    0% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(1.2); }
-    100% { opacity: 1; transform: scale(1); }
+  .ai-pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: rgba(22, 163, 74, 0.35);
+    animation: aiRipple 2.2s infinite ease-out;
   }
 
+  @keyframes aiRipple {
+    0% { transform: scale(0.8); opacity: 0.9; }
+    100% { transform: scale(2.1); opacity: 0; }
+  }
+
+  /* Expanded Chat Window */
   #ai-chat-window {
     position: fixed;
     bottom: 24px;
     right: 24px;
-    width: 370px;
+    width: 365px;
     max-width: calc(100vw - 32px);
-    height: 520px;
+    height: 500px;
     max-height: calc(100vh - 48px);
     background: var(--ai-bg);
-    border: 1px solid var(--ai-border);
-    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
     display: flex;
     flex-direction: column;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: var(--ai-text);
-    box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.15), 0 0 1px 1px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.22), 0 0 1px 1px rgba(15, 23, 42, 0.05);
     z-index: 9999;
+    transform-origin: bottom right;
     opacity: 0;
     pointer-events: none;
-    transform: translateY(16px) scale(0.96);
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    transform: translateY(14px) scale(0.92);
+    transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     overflow: hidden;
   }
 
@@ -4605,10 +4700,12 @@
     transform: translateY(0) scale(1);
   }
 
+  /* Header */
   .ai-header {
-    padding: 14px 16px;
-    background: var(--ai-surface);
-    border-bottom: 1px solid var(--ai-border);
+    padding: 13px 16px;
+    background: rgba(248, 250, 252, 0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e2e8f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -4622,9 +4719,8 @@
 
   .ai-header-title {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--ai-accent);
-    letter-spacing: 0.2px;
   }
 
   .ai-header-sub {
@@ -4636,10 +4732,15 @@
     background: transparent;
     border: none;
     color: var(--ai-muted);
-    font-size: 16px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
     cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
   }
 
   #ai-close-btn:hover {
@@ -4647,28 +4748,43 @@
     background: #e2e8f0;
   }
 
+  #ai-close-btn:active {
+    transform: scale(0.9);
+  }
+
+  /* Messages Area & Bubble Slide-In Animation */
   #ai-messages {
     flex: 1;
     padding: 16px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.55;
     background: #ffffff;
+    scroll-behavior: smooth;
+  }
+
+  #ai-messages::-webkit-scrollbar { width: 4px; }
+  #ai-messages::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+  @keyframes msgSlideIn {
+    0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   .ai-msg {
-    max-width: 85%;
+    max-width: 84%;
     padding: 10px 14px;
-    border-radius: 12px;
+    border-radius: 14px;
     word-wrap: break-word;
+    animation: msgSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   .ai-msg.bot {
     background: var(--ai-surface);
-    border: 1px solid var(--ai-border);
+    border: 1px solid #e2e8f0;
     color: var(--ai-text);
     align-self: flex-start;
     border-bottom-left-radius: 4px;
@@ -4679,10 +4795,37 @@
     color: #ffffff;
     align-self: flex-end;
     border-bottom-right-radius: 4px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
   }
 
+  /* Animated 3-Dot Typing Indicator */
+  .ai-typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 2px;
+  }
+
+  .ai-typing-dots span {
+    width: 5px;
+    height: 5px;
+    background: #64748b;
+    border-radius: 50%;
+    animation: aiBounce 1.3s infinite ease-in-out both;
+  }
+
+  .ai-typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+  .ai-typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+  .ai-typing-dots span:nth-child(3) { animation-delay: 0s; }
+
+  @keyframes aiBounce {
+    0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Quick Prompt Chips */
   .ai-chips {
-    padding: 8px 16px;
+    padding: 8px 14px;
     display: flex;
     gap: 6px;
     overflow-x: auto;
@@ -4694,28 +4837,33 @@
 
   .ai-chip {
     background: var(--ai-surface);
-    border: 1px solid var(--ai-border);
+    border: 1px solid #e2e8f0;
     color: #475569;
     font-size: 11px;
     font-weight: 500;
-    padding: 6px 10px;
+    padding: 5px 11px;
     border-radius: 999px;
     white-space: nowrap;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
   }
 
   .ai-chip:hover {
     border-color: #94a3b8;
     color: #0f172a;
     background: #f1f5f9;
+    transform: translateY(-1px);
   }
 
+  .ai-chip:active { transform: scale(0.95); }
+
+  /* Input Area */
   .ai-input-area {
-    padding: 12px;
+    padding: 10px 12px;
     background: var(--ai-surface);
-    border-top: 1px solid var(--ai-border);
+    border-top: 1px solid #e2e8f0;
     display: flex;
+    align-items: center;
     gap: 8px;
   }
 
@@ -4724,53 +4872,79 @@
     background: #ffffff;
     border: 1px solid #cbd5e1;
     color: #0f172a;
-    padding: 9px 12px;
-    border-radius: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
     font-size: 13px;
     outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   #ai-input:focus {
     border-color: #0f172a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
   }
 
   #ai-send-btn {
     background: #0f172a;
     color: #ffffff;
     border: none;
-    padding: 0 16px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
   }
 
-  #ai-send-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+  #ai-send-btn:hover {
+    background: #1e293b;
+    transform: translateY(-1px);
   }
+
+  #ai-send-btn:active { transform: scale(0.92); }
+  #ai-send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 </style>
 
+<!-- Background Blur Overlay (Clicking it closes the chat) -->
+<div id="ai-backdrop" onclick="toggleAIChat()"></div>
+
+<!-- Prominent Floating Trigger with Hanging Robot -->
 <button id="ai-bubble-btn" onclick="toggleAIChat()">
+  <svg class="ai-hanging-robot" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="7" x2="20" y2="2.5" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="20" cy="2" r="2.2" fill="#16a34a"/>
+    <rect x="4" y="13" width="3" height="7" rx="1.5" fill="#64748b"/>
+    <rect x="33" y="13" width="3" height="7" rx="1.5" fill="#64748b"/>
+    <rect x="7" y="7" width="26" height="19" rx="6" fill="#0f172a"/>
+    <rect x="10" y="10" width="20" height="11" rx="3.5" fill="#1e293b"/>
+    <circle class="robot-eye" cx="15.5" cy="15.5" r="2.2" fill="#38bdf8"/>
+    <circle class="robot-eye" cx="24.5" cy="15.5" r="2.2" fill="#38bdf8"/>
+    <rect x="10" y="24" width="6" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="24" y="24" width="6" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+  </svg>
+
   <span class="ai-pulse-dot"></span>
-  <span>interview my ai</span>
+  <span>Talk with me!</span>
 </button>
 
+<!-- Expanded Chat Widget -->
 <div id="ai-chat-window">
   <div class="ai-header">
     <div class="ai-header-info">
       <span class="ai-pulse-dot"></span>
       <div>
-        <div class="ai-header-title">penuka's ai agent</div>
+        <div class="ai-header-title">Ramida's ai agent</div>
         <div class="ai-header-sub">ask about projects, sap, or experience</div>
       </div>
     </div>
-    <button id="ai-close-btn" onclick="toggleAIChat()">✕</button>
+    <button id="ai-close-btn" onclick="toggleAIChat()" aria-label="Close chat">✕</button>
   </div>
 
   <div id="ai-messages">
     <div class="ai-msg bot">
-      hi! i'm penuka's digital twin. ask me anything about his supply chain engineering background, lion brewery internship, or python/excel analytics projects.
+      hi! i'm Ramida's digital twin. ask me anything about his supply chain engineering background, lion brewery internship, or his projects.
     </div>
   </div>
 
@@ -4782,13 +4956,18 @@
 
   <form class="ai-input-area" onsubmit="handleAISubmit(event)">
     <input id="ai-input" type="text" placeholder="ask an interview question..." autocomplete="off" />
-    <button id="ai-send-btn" type="submit">ask</button>
+    <button id="ai-send-btn" type="submit" aria-label="Send message">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
   </form>
 </div>
 
 <script>
-  // PASTE YOUR CLOUDFLARE WORKER URL BELOW
-  const AI_WORKER_URL = "https://dash.cloudflare.com/dbc4f41d4aff155b33c47d61238c4335/workers/services/view/portfolio-agent/production";
+  // KEEP YOUR ACTUAL CLOUDFLARE WORKER URL HERE
+  const AI_WORKER_URL = "https://portfolio-agent.lgrpenuka.workers.dev/";
   
   let aiConversation = [];
   let isWaitingForAI = false;
@@ -4796,19 +4975,23 @@
   function toggleAIChat() {
     const win = document.getElementById("ai-chat-window");
     const btn = document.getElementById("ai-bubble-btn");
+    const backdrop = document.getElementById("ai-backdrop");
     const isOpen = win.classList.contains("open");
 
     if (isOpen) {
       win.classList.remove("open");
-      btn.style.display = "flex";
+      backdrop.classList.remove("open");
+      btn.classList.remove("hidden");
     } else {
       win.classList.add("open");
-      btn.style.display = "none";
-      document.getElementById("ai-input").focus();
+      backdrop.classList.add("open");
+      btn.classList.add("hidden");
+      setTimeout(() => document.getElementById("ai-input").focus(), 150);
     }
   }
 
   function askChip(question) {
+    if (isWaitingForAI) return;
     document.getElementById("ai-input").value = question;
     sendAIMessage(question);
   }
@@ -4835,8 +5018,7 @@
     const typingDiv = document.createElement("div");
     typingDiv.id = typingId;
     typingDiv.className = "ai-msg bot";
-    typingDiv.style.color = "#64748b";
-    typingDiv.textContent = "thinking...";
+    typingDiv.innerHTML = `<div class="ai-typing-dots"><span></span><span></span><span></span></div>`;
     msgContainer.appendChild(typingDiv);
     msgContainer.scrollTop = msgContainer.scrollHeight;
 
@@ -4890,4 +5072,9 @@
 </script>
 <!-- ================= END PORTFOLIO AI AGENT ================= -->
 
+
+
+
+
+  
 </html>
