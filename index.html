@@ -5,6 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ramida Liyana Gamage — Logistics Engineering &amp; Analytics</title>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('portfolio-theme');
+      if (savedTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch (error) {
+      console.warn('Could not read the saved theme preference.', error);
+    }
+  </script>
   <!-- ══ SEO ══ -->
   <meta name="description" content="Meet Ramida Liyana Gamage, a transport management and logistics engineering student turning supply chain data and operational challenges into smarter workflows." />
   <meta name="author" content="Ramida Liyana Gamage" />
@@ -108,6 +116,21 @@
       --green-text:   #166534;
       --radius:       18px;
       --radius-sm:    10px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg:           #0b1220;
+      --bg2:          #121d2e;
+      --glass-bg:     rgba(16, 27, 44, 0.9);
+      --glass-bg2:    rgba(25, 39, 59, 0.88);
+      --glass-border: rgba(148, 174, 207, 0.2);
+      --t1:           #e7eef8;
+      --t2:           #b3c2d6;
+      --t3:           #8b9db5;
+      --rule:         rgba(148, 174, 207, 0.16);
+      --shadow:       0 4px 32px rgba(0, 0, 0, 0.24);
+      --shadow-lg:    0 8px 48px rgba(0, 0, 0, 0.36);
     }
 
     body {
@@ -269,6 +292,19 @@
       padding: 2px 4px; transition: color 0.15s ease;
     }
     .pb-close:hover { color: var(--t1); }
+    #phonebox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 49;
+      background: rgba(8, 15, 28, 0.18);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    #phonebox-backdrop.open { opacity: 1; visibility: visible; }
     @media (max-width: 680px) {
       #phonebox-popup { width: calc(100vw - 48px); }
     }
@@ -362,6 +398,35 @@
     .nav-links a.nav-active { color: var(--t1); font-weight: 700; }
 
     .nav-actions { display: flex; align-items: center; gap: 0.6rem; }
+
+    .theme-toggle {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--glass-border);
+      border-radius: 50%;
+      background: var(--glass-bg2);
+      color: var(--t1);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    }
+    .theme-toggle:hover { transform: translateY(-1px); background: var(--glass-bg); }
+    .theme-toggle svg { width: 17px; height: 17px; }
+    .theme-icon-sun { display: none; }
+    html[data-theme="dark"] .theme-icon-moon { display: none; }
+    html[data-theme="dark"] .theme-icon-sun { display: block; }
+    nav:not(.scrolled) {
+      opacity: 1;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(15px);
+    }
+    nav:not(.scrolled) .nav-left,
+    nav:not(.scrolled) .nav-links { opacity: 0; pointer-events: none; }
+    nav:not(.scrolled) .nav-actions { pointer-events: auto; }
+    nav:not(.scrolled) .burger-btn { visibility: hidden; }
+    nav:not(.scrolled) .theme-toggle { opacity: 1; pointer-events: auto; }
 
     /* hamburger */
     .burger-btn {
@@ -518,6 +583,10 @@
     @keyframes scroll-bob {
       0%, 100% { transform: translateY(0); }
       50%       { transform: translateY(6px); }
+    }
+    @keyframes floating-bob {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(6px); }
     }
 
     .hero-actions {
@@ -2017,16 +2086,7 @@
       color: #102744;
     }
     .hero::before {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      width: min(55vw, 700px);
-      aspect-ratio: 1;
-      left: -26%;
-      top: 8%;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(37, 99, 235, 0.10), rgba(37, 99, 235, 0) 70%);
-      pointer-events: none;
+      content: none;
     }
     .hero-topline {
       position: absolute;
@@ -2157,39 +2217,23 @@
       letter-spacing: 0.08em;
     }
     .hero-routes {
-      position: absolute;
-      z-index: -1;
-      top: 2.7rem;
-      right: 0;
-      width: min(58%, 760px);
-      height: 250px;
-      overflow: visible;
-      color: #2563eb;
-      opacity: 0.56;
-      pointer-events: none;
+      display: none;
     }
     .hero-routes path {
       fill: none;
       stroke: currentColor;
       stroke-width: 1.2;
-      stroke-dasharray: 3 6;
+      stroke-dasharray: none;
     }
     .hero-routes circle { fill: currentColor; }
     .hero-warehouse {
-      position: absolute;
-      z-index: -1;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      height: 190px;
-      color: #7590b5;
-      opacity: 0.2;
-      pointer-events: none;
+      display: none;
     }
     .hero-warehouse path,
     .hero-warehouse line,
     .hero-warehouse rect,
-    .hero-warehouse polyline {
+    .hero-warehouse polyline,
+    .hero-warehouse circle {
       fill: none;
       stroke: currentColor;
       stroke-width: 1.5;
@@ -2197,20 +2241,34 @@
     }
     .hero-warehouse .truck-fill { fill: #f4f7fb; stroke-width: 1.5; }
     .hero .scroll-hint {
-      position: absolute;
-      bottom: 26px;
-      left: clamp(2rem, 6vw, 5.5rem);
+      position: fixed;
+      z-index: 180;
+      bottom: 48px;
+      left: 50%;
       margin: 0;
+      transform: translateX(-50%);
+      opacity: 1;
+      visibility: visible;
       border-color: rgba(18,54,88,0.26);
       color: #4b6482;
-      animation: scroll-bob 2s ease-in-out 0.8s infinite;
+      background: rgba(248,251,255,0.92);
+      box-shadow: 0 8px 24px rgba(37,99,235,0.16);
+      animation: floating-bob 2s ease-in-out 0.8s infinite;
+      transition: opacity 0.25s ease, visibility 0.25s ease, border-color 0.2s, color 0.2s;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .hero .scroll-hint.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
     @media (max-width: 900px) {
       .hero { padding-right: 2.25rem; padding-left: 2.25rem; gap: 2rem; grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr); }
       .hero-topline { left: 2.25rem; }
       .hero-name { max-width: none; font-size: clamp(2.4rem, 5.5vw, 4.2rem); }
       .hero-pic { min-height: 360px; height: min(62svh, 570px); }
-      .hero .scroll-hint { left: 2.25rem; }
+      .hero .scroll-hint { bottom: 20px; }
     }
     @media (max-width: 680px) {
       .hero {
@@ -2232,7 +2290,7 @@
       .hero-portrait { width: calc(100% - 0.5rem); max-width: none; justify-self: start; padding: 0 0 2.7rem 0.8rem; }
       .hero-pic { width: 100%; height: min(92vw, 480px); min-height: 300px; object-position: center 26%; }
       .portrait-index { right: 0; bottom: 0.75rem; font-size: 0.52rem; }
-      .hero .scroll-hint { display: none; }
+      .hero .scroll-hint { bottom: 16px; }
       .hero-routes { top: 2.4rem; right: 0; width: 80%; height: 200px; opacity: 0.35; }
       .hero-warehouse { height: 130px; }
     }
@@ -2374,6 +2432,7 @@
 <body>
   
 
+  <div id="phonebox-backdrop" aria-hidden="true"></div>
   <div id="scroll-progress"></div>
 
   <button id="back-to-top" aria-label="Back to top">
@@ -2428,6 +2487,15 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
       <div class="nav-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+          </svg>
+        </button>
         <button class="burger-btn" id="burger" aria-label="Menu">
           <span></span><span></span><span></span>
         </button>
@@ -2455,42 +2523,6 @@
       <span class="hero-monogram" aria-hidden="true">RL</span>
       <span class="hero-brand">Ramida Liyana Gamage<small>LOGISTICS &amp; ANALYTICS</small></span>
     </div>
-    <svg class="hero-routes" viewBox="0 0 760 250" aria-hidden="true">
-      <path d="M12 205 C132 45 217 230 330 102 S540 25 748 132" />
-      <path d="M40 228 C195 87 285 198 415 69 S620 55 737 196" />
-      <path d="M170 236 C275 148 339 177 445 124 S622 124 750 62" />
-      <circle cx="155" cy="111" r="4" />
-      <circle cx="330" cy="102" r="4" />
-      <circle cx="445" cy="124" r="4" />
-      <circle cx="612" cy="83" r="4" />
-      <circle cx="700" cy="155" r="4" />
-    </svg>
-    <svg class="hero-warehouse" viewBox="0 0 1400 250" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="0" y1="220" x2="1400" y2="220" />
-      <polyline points="0,220 0,117 125,117 160,91 790,91 790,220" />
-      <line x1="160" y1="91" x2="160" y2="220" />
-      <line x1="210" y1="98" x2="210" y2="220" />
-      <line x1="318" y1="98" x2="318" y2="220" />
-      <line x1="426" y1="98" x2="426" y2="220" />
-      <line x1="534" y1="98" x2="534" y2="220" />
-      <line x1="642" y1="98" x2="642" y2="220" />
-      <line x1="748" y1="98" x2="748" y2="220" />
-      <rect x="226" y="145" width="72" height="75" />
-      <rect x="344" y="145" width="72" height="75" />
-      <rect x="462" y="145" width="72" height="75" />
-      <rect x="580" y="145" width="72" height="75" />
-      <rect x="680" y="145" width="55" height="75" />
-      <polyline points="790,220 790,145 980,145 1020,165 1020,220" />
-      <rect x="830" y="163" width="100" height="57" />
-      <rect x="948" y="163" width="50" height="57" />
-      <path class="truck-fill" d="M1020 183h94l34 25v32h-128z" />
-      <path d="M1114 183v26h34M1037 240a17 17 0 1 0 34 0m57 0a17 17 0 1 0 34 0" />
-      <line x1="1170" y1="220" x2="1400" y2="220" />
-      <line x1="1230" y1="220" x2="1230" y2="118" />
-      <line x1="1330" y1="220" x2="1330" y2="142" />
-      <line x1="1218" y1="118" x2="1242" y2="118" />
-      <line x1="1318" y1="142" x2="1342" y2="142" />
-    </svg>
     <div class="hero-copy">
       <span class="hero-eyebrow"><span class="hero-eyebrow-mark"></span> Supply chain · Operations · Analytics</span>
       <h1 class="hero-name" id="hero-name">Ramida Liyana Gamage</h1>
@@ -2514,7 +2546,7 @@
     </div>
     <div class="hero-portrait">
       <img src="profile.jpg" alt="Ramida Liyana Gamage, logistics engineering and analytics professional" class="hero-pic">
-      <span class="portrait-index">FIELD NOTE&nbsp; 01 / 04</span>
+      <span class="portrait-index"> </span>
     </div>
     <a href="#education" class="scroll-hint" aria-label="Scroll down">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -3515,6 +3547,15 @@
       btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
     })();
 
+    /* ══ FLOATING DOWN ARROW ══ */
+    (function () {
+      const arrow = document.querySelector('.hero .scroll-hint');
+      if (!arrow) return;
+      window.addEventListener('scroll', () => {
+        arrow.classList.toggle('hidden', window.scrollY > 8);
+      }, { passive: true });
+    })();
+
     /* ══ COPY EMAIL ══ */
     (function () {
       const btn = document.getElementById('copy-email-btn');
@@ -3917,6 +3958,7 @@
     (function () {
       const btn   = document.getElementById('phonebox-btn');
       const popup = document.getElementById('phonebox-popup');
+      const backdrop = document.getElementById('phonebox-backdrop');
       const close = document.getElementById('phonebox-close');
       const cta   = document.getElementById('phonebox-cta');
       const body  = popup.querySelector('.pb-body');
@@ -3980,11 +4022,13 @@
 
       function openPopup() {
         popup.classList.add('open');
+        backdrop.classList.add('open');
         animateWords();
         fireConfetti();
       }
       function closePopup() {
         popup.classList.remove('open');
+        backdrop.classList.remove('open');
         resetWords();
       }
 
@@ -4570,6 +4614,104 @@
   #ai-send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 </style>
 
+<style>
+  html[data-theme="dark"] {
+    --ai-bg: #101b2c;
+    --ai-surface: #17263a;
+    --ai-border: #344861;
+    --ai-accent: #e7eef8;
+    --ai-text: #dce6f3;
+    --ai-muted: #9aadc5;
+  }
+
+  html[data-theme="dark"] body {
+    background: radial-gradient(ellipse at 50% 0, #142238 0, var(--bg) 62%);
+  }
+
+  html[data-theme="dark"] nav.scrolled {
+    border-color: var(--glass-border);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  html[data-theme="dark"] .hero {
+    border-color: var(--glass-border);
+    background: linear-gradient(145deg, #111f32, #0d1726);
+    color: var(--t1);
+  }
+  html[data-theme="dark"] .hero-topline,
+  html[data-theme="dark"] .hero-name { color: var(--t1); }
+  html[data-theme="dark"] .hero-brand small,
+  html[data-theme="dark"] .portrait-index { color: var(--t3); }
+  html[data-theme="dark"] .hero-eyebrow,
+  html[data-theme="dark"] .hero-alias,
+  html[data-theme="dark"] .hero-contact-link,
+  html[data-theme="dark"] .hero .scroll-hint { color: var(--t2); }
+  html[data-theme="dark"] .hero .scroll-hint {
+    border-color: var(--glass-border);
+    background: var(--glass-bg2);
+  }
+  html[data-theme="dark"] .hero-pic {
+    border-color: var(--glass-border);
+    background: #17263a;
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.34);
+  }
+  html[data-theme="dark"] .hero-actions .btn-primary {
+    background: #2563eb;
+    color: #fff;
+  }
+  html[data-theme="dark"] .hero-actions .btn-primary:hover { background: #1d4ed8; }
+  html[data-theme="dark"] .hero-actions .btn-glass {
+    border-color: var(--glass-border) !important;
+    background: var(--glass-bg2);
+    color: var(--t1);
+  }
+  html[data-theme="dark"] .hero-actions .btn-glass:hover { background: var(--glass-bg); }
+
+  html[data-theme="dark"] .pb-body { color: var(--t2); }
+  html[data-theme="dark"] #phonebox-popup {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+  }
+  html[data-theme="dark"] .item-link { color: #8ab4ff; }
+  html[data-theme="dark"] .item-link:hover { color: #b6d0ff; }
+  html[data-theme="dark"] .flow-trigger .flow-node-label { color: #fca5a5; }
+
+  @media (max-width: 680px) {
+    html[data-theme="dark"] #projects .bento-tile {
+      border-color: var(--glass-border);
+      background: var(--glass-bg);
+    }
+  }
+
+  html[data-theme="dark"] #ai-backdrop { background: rgba(0, 0, 0, 0.48); }
+  html[data-theme="dark"] #ai-bubble-btn {
+    border-color: var(--glass-border);
+    background: linear-gradient(135deg, #1a2a40, #111c2c);
+    color: var(--t1);
+    box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.4);
+  }
+  html[data-theme="dark"] #ai-bubble-btn:hover { border-color: #8ab4ff; }
+  html[data-theme="dark"] #ai-chat-window { border-color: var(--ai-border); }
+  html[data-theme="dark"] .ai-header {
+    background: rgba(23, 38, 58, 0.94);
+    border-color: var(--ai-border);
+  }
+  html[data-theme="dark"] #ai-messages { background: #101b2c; }
+  html[data-theme="dark"] .ai-msg.bot { border-color: var(--ai-border); }
+  html[data-theme="dark"] .ai-msg.user { background: #2563eb; color: #fff; }
+  html[data-theme="dark"] #ai-close-btn:hover { background: #263b55; }
+  html[data-theme="dark"] .ai-input-area { border-color: var(--ai-border); }
+  html[data-theme="dark"] #ai-input {
+    background: #0c1625;
+    border-color: var(--ai-border);
+    color: var(--ai-text);
+  }
+  html[data-theme="dark"] #ai-input:focus { border-color: #8ab4ff; }
+  html[data-theme="dark"] #ai-send-btn { background: #2563eb; color: #fff; }
+  html[data-theme="dark"] #ai-send-btn:hover { background: #1d4ed8; }
+</style>
+
 <!-- Background Blur Overlay (Clicking it closes the chat) -->
 <div id="ai-backdrop" onclick="toggleAIChat()"></div>
 
@@ -4723,9 +4865,35 @@
 </script>
 <!-- ================= END PORTFOLIO AI AGENT ================= -->
 
+<script>
+  (() => {
+    const root = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    if (!toggle) return;
 
+    function applyTheme(theme, persist) {
+      const isDark = theme === 'dark';
+      root.dataset.theme = isDark ? 'dark' : 'light';
+      const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('title', label);
+      toggle.setAttribute('aria-pressed', String(isDark));
 
+      if (persist) {
+        try {
+          localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light');
+        } catch (error) {
+          console.warn('Could not save the theme preference.', error);
+        }
+      }
+    }
 
+    applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
+    toggle.addEventListener('click', () => {
+      applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+    });
+  })();
+</script>
 
   
 </html>
